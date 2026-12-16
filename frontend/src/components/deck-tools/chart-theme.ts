@@ -33,7 +33,7 @@ export const chartTheme = {
   },
 } as const;
 
-export const axisTickStyle: React.SVGProps<SVGTextElement> = {
+export const axisTickStyle = {
   fontFamily: chartTheme.font.family,
   fontSize: chartTheme.font.size,
   fill: chartTheme.colors.text,

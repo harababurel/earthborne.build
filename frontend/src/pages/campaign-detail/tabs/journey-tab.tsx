@@ -50,7 +50,7 @@ export function JourneyTab({ campaign }: { campaign: Campaign }) {
                   const name = t(`campaign.data.locations.${stop.location}`);
 
                   return (
-                    <Fragment key={`${index}-${stop.location}`}>
+                    <Fragment key={stop.id}>
                       {index > 0 && (
                         <div
                           className={cx(
@@ -107,6 +107,7 @@ export function JourneyTab({ campaign }: { campaign: Campaign }) {
 }
 
 type TrailStop = {
+  id: string;
   location: string;
   // Terrain of the path leading into this stop; unset on the day's origin.
   terrain?: string | null;
@@ -135,12 +136,18 @@ function buildDayTrails(campaign: Campaign): DayTrail[] {
     const stops: TrailStop[] = [];
     let camped = false;
 
-    if (location) stops.push({ location, isOrigin: true });
+    if (location) {
+      stops.push({ id: `${day}-0-${location}`, location, isOrigin: true });
+    }
 
     for (const entry of byDay.get(day) ?? []) {
       camped ||= !!entry.camped;
       if (!entry.location || entry.location === location) continue;
-      stops.push({ location: entry.location, terrain: entry.path_terrain });
+      stops.push({
+        id: `${day}-${stops.length}-${entry.location}`,
+        location: entry.location,
+        terrain: entry.path_terrain,
+      });
       location = entry.location;
     }
 

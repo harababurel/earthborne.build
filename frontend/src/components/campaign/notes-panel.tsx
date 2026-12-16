@@ -44,6 +44,7 @@ export function NotesPanel({ campaign }: { campaign: Campaign }) {
       {campaign.notes.length > 0 && (
         <ul className={css["list"]}>
           {campaign.notes.map((note, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: persisted notes have no unique id and duplicates are allowed.
             <li className={css["item"]} key={`${note.note}-${index}`}>
               <button
                 className={note.crossed_out ? css["crossed"] : css["note-text"]}

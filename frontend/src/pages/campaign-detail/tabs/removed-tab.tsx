@@ -100,6 +100,7 @@ export function RemovedTab({ campaign }: { campaign: Campaign }) {
       {campaign.removed.length ? (
         <ul className={css["list"]}>
           {campaign.removed.map((entry, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: persisted removed entries have no unique id and duplicates are allowed.
             <li className={css["item"]} key={`${entry.name}-${index}`}>
               <span className={css["item-main"]}>{entry.name}</span>
               <span className={css["fate"]}>
