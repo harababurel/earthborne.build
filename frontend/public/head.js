@@ -36,12 +36,16 @@ function getColorThemePreference() {
 
 function retryFailedDynamicImport() {
   try {
-    if (!sessionStorage.getItem("retry_failed_dynamic_import")) {
-      sessionStorage.setItem("retry_failed_dynamic_import", "1");
+    const now = Date.now();
+    const lastRetry = Number(
+      sessionStorage.getItem("retry_failed_dynamic_import") || 0,
+    );
+    if (now - lastRetry > 10000) {
+      sessionStorage.setItem("retry_failed_dynamic_import", String(now));
       window.location.reload();
     }
   } catch {
-    window.location.reload();
+    // Skip reload when sessionStorage is unavailable to avoid reload loops.
   }
 }
 
