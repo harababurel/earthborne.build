@@ -33,8 +33,8 @@
     "@radix-ui/react-slider": "1.3.6",
     "@radix-ui/react-tabs": "1.1.13",
     "@tanstack/react-query": "5.90.21",
-    "dompurify": "3.4.15",
-    "i18next": "25.8.13",
+    "dompurify": "3.5.0",
+    "i18next": "26.3.4",
     "i18next-resources-to-backend": "1.2.1",
     "idb-keyval": "6.2.2",
     "lucide-react": "0.575.0",
@@ -55,8 +55,8 @@
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.1.1",
     "autoprefixer": "10.6.1",
-    "happy-dom": "20.8.9",
+    "happy-dom": "21.0.4",
     "rollup-plugin-bundle-stats": "4.22.3",
-    "vite": "8.3.0"
+    "vite": "8.4.4"
   }
 }
