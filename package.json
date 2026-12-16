@@ -21,21 +21,21 @@
     "update-snapshots:docker": "docker run -it --rm --ipc=host -v .:/work/ mcr.microsoft.com/playwright:v1.61.1 /bin/bash -c 'cd /work && npm i && PW_TEST_HTML_REPORT_OPEN=never npx playwright test --config test/e2e/playwright.config.ts --update-snapshots'"
   },
   "dependencies": {
-    "zod": "4.2.1"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.4",
     "@playwright/test": "1.61.1",
     "@types/node": "24.10.15",
-    "@vitest/coverage-v8": "4.1.11",
+    "@vitest/coverage-v8": "4.1.12",
     "lefthook": "2.1.1",
-    "node-html-parser": "^7.1.0",
+    "node-html-parser": "9.0.22",
     "typescript": "5.9.3",
-    "vitest": "4.1.11"
+    "vitest": "4.1.12"
   },
   "allowScripts": {
     "better-sqlite3@12.11.1": true,
-    "sharp@0.35.4": true,
+    "sharp@0.35.6": true,
     "lefthook@2.1.1": true,
     "core-js": false
   }
