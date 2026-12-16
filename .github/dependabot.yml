@@ -1,6 +1,7 @@
-# Weekly grouped dependency PRs (minor and patch only) for npm workspaces and
-# GitHub Actions. CI runs on each PR; nothing merges automatically.
-# Security fixes arrive separately via GitHub's Dependabot security updates.
+# Weekly grouped dependency PRs: minor/patch for npm workspaces, and all updates
+# (including major tags like @v4 -> @v5) for GitHub Actions. CI runs on each PR;
+# nothing merges automatically. Security fixes arrive separately via GitHub's
+# Dependabot security updates (update-types-scoped ignores do not block them).
 version: 2
 updates:
   - package-ecosystem: npm
@@ -13,13 +14,32 @@ updates:
     cooldown:
       default-days: 5
     ignore:
+      # Local workspace scope (unregistered on npm).
+      - dependency-name: "@earthborne-build/*"
       # Pinned by exact version in root package.json allowScripts (npm 12);
-      # bump by hand so allowScripts is updated in the same commit.
+      # skip routine version bumps and update allowScripts alongside any
+      # security PR (enforced by CI's check:install-scripts).
       - dependency-name: better-sqlite3
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
       - dependency-name: sharp
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
       - dependency-name: lefthook
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
       # Coupled to the Playwright container image version in CI and package.json.
       - dependency-name: "@playwright/test"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
       # Biome minor bumps can add lint rules that fail unrelated grouped PRs.
       - dependency-name: "@biomejs/biome"
         update-types:

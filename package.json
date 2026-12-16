@@ -12,6 +12,7 @@
     "shared"
   ],
   "scripts": {
+    "check:install-scripts": "node scripts/check-allow-scripts.mjs",
     "fmt": "biome check --write",
     "lint": "biome check",
     "prepare:e2e": "playwright install --with-deps",
@@ -24,7 +25,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.4",
-    "@playwright/test": "^1.61.1",
+    "@playwright/test": "1.61.1",
     "@types/node": "24.10.15",
     "@vitest/coverage-v8": "4.1.11",
     "lefthook": "2.1.1",
