@@ -19,20 +19,20 @@
   },
   "dependencies": {
     "@earthborne-build/shared": "^0.1.0",
-    "@fast-csv/parse": "5.0.5",
-    "@hono/node-server": "1.19.17",
+    "@fast-csv/parse": "5.0.8",
+    "@hono/node-server": "1.19.19",
     "better-sqlite3": "12.11.1",
-    "hono": "4.13.8",
-    "kysely": "0.28.17",
+    "hono": "4.13.24",
+    "kysely": "0.29.9",
     "nodemailer": "^9.1.1",
     "sharp": "0.35.4"
   },
   "devDependencies": {
-    "@tsconfig/node-ts": "23.6.4",
-    "@tsconfig/node24": "24.0.4",
-    "@tsconfig/strictest": "2.0.8",
+    "@tsconfig/node-ts": "23.6.5",
+    "@tsconfig/node24": "24.0.6",
+    "@tsconfig/strictest": "2.0.9",
     "@types/better-sqlite3": "^7.6.13",
     "@types/nodemailer": "^8.0.2",
-    "dbmate": "2.31.0"
+    "dbmate": "2.39.0"
   }
 }
