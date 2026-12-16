@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Context, Next } from "hono";
 import type { HonoEnv } from "./hono-env.ts";
 
@@ -28,12 +29,16 @@ export const log: Logger = (
 export function logger() {
   return (c: Context<HonoEnv>, next: Next) => {
     const requestId = c.get("requestId");
-    const clientId = c.req.header("X-Client-Id");
+    const rawClientId = c.req.header("X-Client-Id");
+    // Hash client_id before logging so log access cannot hijack anonymous shares.
+    const clientIdHash = rawClientId
+      ? createHash("sha256").update(rawClientId).digest("hex").slice(0, 12)
+      : undefined;
 
     const logger: Logger = (level, message, _details) => {
       const details = _details ?? {};
       details["request_id"] = requestId;
-      details["client_id"] = clientId;
+      details["client_id"] = clientIdHash;
       log(level, message, details);
     };
 

@@ -132,29 +132,38 @@ router.put(
   },
 );
 
-router.delete("/:id", optionalSessionAuth(), async (c) => {
-  const id = c.req.param("id");
-  const clientId = requireClientId(c.req.header("X-Client-Id"));
-  const account = c.get("account");
+router.delete(
+  "/:id",
+  rateLimit({
+    scope: "share-delete",
+    limit: 60,
+    windowMs: SHARE_RATE_LIMIT_WINDOW_MS,
+  }),
+  optionalSessionAuth(),
+  async (c) => {
+    const id = c.req.param("id");
+    const clientId = requireClientId(c.req.header("X-Client-Id"));
+    const account = c.get("account");
 
-  const deleted = await deleteSharedDeck(
-    c.get("db"),
-    id,
-    clientId,
-    account?.id,
-  );
+    const deleted = await deleteSharedDeck(
+      c.get("db"),
+      id,
+      clientId,
+      account?.id,
+    );
 
-  if (!deleted) {
-    const existing = await getSharedDeck(c.get("db"), id);
-    throw new HTTPException(existing ? 403 : 404, {
-      message: existing
-        ? "You do not have permission to delete this share"
-        : "Shared deck not found",
-    });
-  }
+    if (!deleted) {
+      const existing = await getSharedDeck(c.get("db"), id);
+      throw new HTTPException(existing ? 403 : 404, {
+        message: existing
+          ? "You do not have permission to delete this share"
+          : "Shared deck not found",
+      });
+    }
 
-  return c.json({ status: "ok" });
-});
+    return c.json({ status: "ok" });
+  },
+);
 
 export default router;
 
@@ -165,9 +174,13 @@ function loginRequiredToList() {
 }
 
 function requireClientId(clientId: string | undefined) {
-  if (!clientId) {
+  const trimmed = clientId?.trim();
+  if (!trimmed) {
     throw new HTTPException(400, { message: "Missing X-Client-Id header" });
   }
+  if (trimmed.length < 8 || trimmed.length > 128) {
+    throw new HTTPException(400, { message: "Invalid X-Client-Id header" });
+  }
 
-  return clientId;
+  return trimmed;
 }

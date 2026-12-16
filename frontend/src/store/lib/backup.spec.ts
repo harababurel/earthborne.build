@@ -41,4 +41,24 @@ describe("restoreBackup", () => {
 
     expect(next.app.clientId).toEqual(state.app.clientId);
   });
+
+  it("ignores non-portable metadata and auth slices in backup files", async () => {
+    const state = store.getState();
+    const backup = JSON.parse(prepareBackup(state));
+    expect(backup.data.auth).not.toBeDefined();
+    expect(backup.data.sync).not.toBeDefined();
+
+    backup.data.metadata = {
+      cards: { injected: { name: "<script>x</script>" } },
+    };
+    backup.data.auth = { session: { id: "forged" } };
+
+    const next = await restoreBackup(
+      state,
+      new File([JSON.stringify(backup)], "backup.json"),
+    );
+
+    expect(next.metadata).toEqual(state.metadata);
+    expect(next.auth).toEqual(state.auth);
+  });
 });

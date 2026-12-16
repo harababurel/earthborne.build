@@ -96,6 +96,17 @@ async function run() {
 async function downloadCardImage(
   card: CardEntry,
 ): Promise<"downloaded" | "skipped" | "missing" | "failed"> {
+  if (
+    !/^[a-zA-Z0-9_-]+$/.test(card.packId) ||
+    !/^[a-zA-Z0-9_-]+$/.test(card.code)
+  ) {
+    log("warn", "Skipping card with unsafe packId or code", {
+      packId: card.packId,
+      code: card.code,
+    });
+    return "failed";
+  }
+
   const destDir = path.join(IMAGE_DIR as string, card.packId);
   const destFile = path.join(destDir, `${card.code}.jpg`);
 
@@ -112,13 +123,13 @@ async function downloadCardImage(
   }
 
   const upstreamPackId = getUpstreamPackId(card.packId);
-  const url = card.imagesrc?.startsWith("http")
+  const url = card.imagesrc?.startsWith("https://")
     ? card.imagesrc
     : `${RANGERSDB_IMAGE_BASE}/${upstreamPackId}/${card.code}.jpg`;
 
   let res: Response;
   try {
-    res = await fetch(url);
+    res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
   } catch (err) {
     log("warn", `Network error for ${card.code}`, {
       url,

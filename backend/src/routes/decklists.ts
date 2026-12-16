@@ -1,6 +1,7 @@
 import { DecklistSearchRequestSchema } from "@earthborne-build/shared";
 import { Hono } from "hono";
 import { searchSharedDecks } from "../db/queries/decklists.ts";
+import { rateLimit } from "../lib/auth/rate-limit.ts";
 import type { HonoEnv } from "../lib/hono-env.ts";
 import { zodValidator } from "../lib/validation.ts";
 
@@ -8,6 +9,7 @@ const router = new Hono<HonoEnv>();
 
 router.get(
   "/",
+  rateLimit({ scope: "decklists", limit: 60, windowMs: 60_000 }),
   zodValidator("query", DecklistSearchRequestSchema),
   async (c) => {
     const query = c.req.valid("query");

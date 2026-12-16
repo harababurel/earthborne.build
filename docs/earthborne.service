@@ -6,9 +6,10 @@
 #   sudo systemctl enable --now earthborne
 #
 # Adjust:
-#   User        → the unix user that owns the repo clone
+#   User             → prefer a dedicated unprivileged system user (e.g. earthborne)
 #   WorkingDirectory → absolute path to repo root
-#   EnvironmentFile  → absolute path to backend/.env
+#   EnvironmentFile  → absolute path to backend/.env (chmod 600)
+#   ReadWritePaths   → SQLite database directory (chmod 600 on earthborne.db) and /tmp
 
 [Unit]
 Description=earthborne.build backend
@@ -16,7 +17,7 @@ After=network.target
 
 [Service]
 Type=simple
-User=sergiu
+User=earthborne
 WorkingDirectory=/srv/earthborne.build
 EnvironmentFile=/srv/earthborne.build/backend/.env
 # Overrides NODE_ENV from .env (the example file defaults to development).
@@ -27,6 +28,17 @@ RestartSec=5
 StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=earthborne
+
+# OS-level sandboxing
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=/srv/earthborne.build/backend /tmp
+UMask=0077
 
 [Install]
 WantedBy=multi-user.target

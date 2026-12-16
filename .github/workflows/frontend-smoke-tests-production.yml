@@ -9,6 +9,9 @@ on:
         required: true
         default: https://earthborne.build
 
+permissions:
+  contents: read
+
 jobs:
   e2e:
     timeout-minutes: 60

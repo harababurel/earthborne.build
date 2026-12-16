@@ -79,14 +79,22 @@ export async function cleanupExpiredSessions(db: DatabaseExecutor) {
     .executeTakeFirst();
 }
 
+const MAX_SESSION_LIFETIME_MS = 90 * 24 * 60 * 60 * 1000;
+
 export async function updateSessionActivity(
   db: DatabaseExecutor,
   token: string,
   accountId: string,
   expiryHours: number,
+  createdAt?: string,
 ) {
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + expiryHours * 60 * 60 * 1000);
+  const slidingExpiresAt = now.getTime() + expiryHours * 60 * 60 * 1000;
+  const createdMs = createdAt ? Date.parse(createdAt) : Number.NaN;
+  const expiresAtMs = Number.isFinite(createdMs)
+    ? Math.min(slidingExpiresAt, createdMs + MAX_SESSION_LIFETIME_MS)
+    : slidingExpiresAt;
+  const expiresAt = new Date(expiresAtMs);
 
   const result = await db
     .updateTable("session")

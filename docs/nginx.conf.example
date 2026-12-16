@@ -1,6 +1,7 @@
 # earthborne.build — example nginx server block
 #
 # Place in:    /etc/nginx/sites-available/earthborne.build
+#              /etc/nginx/snippets/earthborne-security-headers.conf
 # Enable with: ln -s /etc/nginx/sites-available/earthborne.build \
 #                    /etc/nginx/sites-enabled/earthborne.build
 # Reload with: nginx -t && systemctl reload nginx
@@ -15,22 +16,21 @@ server {
     listen [::]:80;
     server_name earthborne.build;
 
-    add_header Strict-Transport-Security "max-age=300" always;
-    add_header Cross-Origin-Opener-Policy "same-origin" always;
-    add_header X-Frame-Options "DENY" always;
-    add_header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' plausible.harababurel.com; connect-src 'self' plausible.harababurel.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'self'; frame-ancestors 'none'" always;
+    include /etc/nginx/snippets/earthborne-security-headers.conf;
 
     # Frontend — built static files
     root /srv/earthborne.build/frontend/dist;
     index index.html;
 
     location = /index.html {
-        add_header Cache-Control "no-cache";
+        include /etc/nginx/snippets/earthborne-security-headers.conf;
+        add_header Cache-Control "no-cache" always;
     }
 
     # SPA routing: unknown paths fall back to index.html
     location / {
-        add_header Cache-Control "no-cache";
+        include /etc/nginx/snippets/earthborne-security-headers.conf;
+        add_header Cache-Control "no-cache" always;
         try_files $uri $uri/ /index.html;
     }
 
@@ -44,11 +44,36 @@ server {
         proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
         proxy_set_header   X-Forwarded-Proto $scheme;
         proxy_cache_valid  200 1y;
-        add_header         Cache-Control "public, max-age=31536000, immutable";
+        include /etc/nginx/snippets/earthborne-security-headers.conf;
+        add_header         Cache-Control "public, max-age=31536000, immutable" always;
     }
 
-    # Backend API proxy
-    location ~ ^/(v2|version|admin|up)(/|$) {
+    # Initial profile upload supports up to 10 MB of local decks/campaigns.
+    location = /v2/account/auth/complete-profile {
+        client_max_body_size 10m;
+        proxy_pass         http://127.0.0.1:8686;
+        proxy_http_version 1.1;
+        proxy_set_header   Host              $host;
+        proxy_set_header   X-Real-IP         $remote_addr;
+        proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+    }
+
+    # Backend API proxy (public routes)
+    location ~ ^/(v2|version|up)(/|$) {
+        proxy_pass         http://127.0.0.1:8686;
+        proxy_http_version 1.1;
+        proxy_set_header   Host              $host;
+        proxy_set_header   X-Real-IP         $remote_addr;
+        proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+    }
+
+    # Admin API — restricted to loopback (adjust allow list for VPN/admin IPs).
+    location ^~ /admin {
+        allow 127.0.0.1;
+        allow ::1;
+        deny all;
         proxy_pass         http://127.0.0.1:8686;
         proxy_http_version 1.1;
         proxy_set_header   Host              $host;
@@ -66,7 +91,8 @@ server {
 
     # Cache Vite-built assets forever; filenames include content hashes.
     location /assets/ {
-        add_header Cache-Control "public, max-age=31536000, immutable";
+        include /etc/nginx/snippets/earthborne-security-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
         try_files $uri =404;
     }
 }

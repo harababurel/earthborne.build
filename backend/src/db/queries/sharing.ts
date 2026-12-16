@@ -55,10 +55,15 @@ export async function updateSharedDeck(
 
   if (accountId) {
     query = query.where((eb) =>
-      eb.or([eb("client_id", "=", clientId), eb("account_id", "=", accountId)]),
+      eb.or([
+        eb("account_id", "=", accountId),
+        eb.and([eb("account_id", "is", null), eb("client_id", "=", clientId)]),
+      ]),
     );
   } else {
-    query = query.where("client_id", "=", clientId);
+    query = query
+      .where("account_id", "is", null)
+      .where("client_id", "=", clientId);
   }
 
   const result = await query.executeTakeFirst();
@@ -75,10 +80,15 @@ export async function deleteSharedDeck(
 
   if (accountId) {
     query = query.where((eb) =>
-      eb.or([eb("client_id", "=", clientId), eb("account_id", "=", accountId)]),
+      eb.or([
+        eb("account_id", "=", accountId),
+        eb.and([eb("account_id", "is", null), eb("client_id", "=", clientId)]),
+      ]),
     );
   } else {
-    query = query.where("client_id", "=", clientId);
+    query = query
+      .where("account_id", "is", null)
+      .where("client_id", "=", clientId);
   }
 
   const result = await query.executeTakeFirst();

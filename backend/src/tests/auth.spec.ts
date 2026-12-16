@@ -387,7 +387,10 @@ describe("account auth routes", () => {
       headers: { "Content-Type": "application/json" },
     });
     expect(forgot.status).toBe(200);
-    const token = extractToken(ctx.mailer.mails.at(-1)?.body);
+    const resetMailBody = ctx.mailer.mails.at(-1)?.body ?? "";
+    expect(resetMailBody).toContain("/auth/reset-password#token=");
+    expect(resetMailBody).not.toContain("/auth/reset-password?token=");
+    const token = extractToken(resetMailBody);
 
     const reset = await ctx.app.request("/v2/account/auth/reset-password", {
       method: "POST",
@@ -499,6 +502,75 @@ describe("account auth routes", () => {
     expect(limited.status).toBe(429);
   });
 
+  it("shares per-email rate-limit buckets across whitespace variants and IPv6 /64 peers", async () => {
+    await createVerifiedAccount(ctx.db, ctx.config, "ws@example.com");
+
+    for (let i = 0; i < 10; i += 1) {
+      const paddedEmail = i % 2 === 0 ? " ws@example.com " : "WS@example.com";
+      const res = await ctx.app.request("/v2/account/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email: paddedEmail, password: "wrongpassword" }),
+        headers: {
+          "Content-Type": "application/json",
+          "X-Real-IP": `2001:db8:abcd:0012::${i + 1}`,
+        },
+      });
+      expect(res.status).toBe(401);
+    }
+
+    const byEmail = await ctx.app.request("/v2/account/auth/login", {
+      method: "POST",
+      body: JSON.stringify({
+        email: "ws@example.com",
+        password: "wrongpassword",
+      }),
+      headers: {
+        "Content-Type": "application/json",
+        "X-Real-IP": "198.51.100.42",
+      },
+    });
+    expect(byEmail.status).toBe(429);
+
+    const byIpv6Prefix = await ctx.app.request("/v2/account/auth/login", {
+      method: "POST",
+      body: JSON.stringify({
+        email: "other-ipv6@example.com",
+        password: "wrongpassword",
+      }),
+      headers: {
+        "Content-Type": "application/json",
+        "X-Real-IP": "2001:db8:abcd:0012::ffff",
+      },
+    });
+    expect(byIpv6Prefix.status).toBe(429);
+  });
+
+  it("rate limits PATCH /v2/account/auth/credentials", async () => {
+    const cookie = await completeSignup("cred-limit@example.com", "cred_limit");
+
+    for (let i = 0; i < 10; i += 1) {
+      const res = await ctx.app.request("/v2/account/auth/credentials", {
+        method: "PATCH",
+        body: JSON.stringify({
+          currentPassword: "wrongpassword",
+          newPassword: "newpassword123",
+        }),
+        headers: { Cookie: cookie, "Content-Type": "application/json" },
+      });
+      expect(res.status).toBe(400);
+    }
+
+    const limited = await ctx.app.request("/v2/account/auth/credentials", {
+      method: "PATCH",
+      body: JSON.stringify({
+        currentPassword: "wrongpassword",
+        newPassword: "newpassword123",
+      }),
+      headers: { Cookie: cookie, "Content-Type": "application/json" },
+    });
+    expect(limited.status).toBe(429);
+  });
+
   it("translates signup unique-index races to the duplicate-email response", () => {
     const error = Object.assign(new Error("constraint failed"), {
       code: "SQLITE_CONSTRAINT_UNIQUE",
@@ -536,13 +608,21 @@ describe("account auth routes", () => {
     });
     expect(credentials.status).toBe(200);
 
-    const token = extractToken(ctx.mailer.mails.at(-1)?.body);
+    const verifyBody = ctx.mailer.mails.at(-1)?.body ?? "";
+    expect(verifyBody).toContain("/auth/verify-email#token=");
+    expect(verifyBody).not.toContain("/auth/verify-email?token=");
+    const token = extractToken(verifyBody);
     const verify = await ctx.app.request("/v2/account/auth/verify-email", {
       method: "POST",
       body: JSON.stringify({ token }),
       headers: { "Content-Type": "application/json" },
     });
     expect(verify.status).toBe(200);
+    const oldSessionAfterEmailChange = await ctx.app.request(
+      "/v2/account/auth/me",
+      { headers: { Cookie: cookie } },
+    );
+    expect(oldSessionAfterEmailChange.status).toBe(401);
     expect(
       (await loginAccount("changed@example.com", "newpassword123")).status,
     ).toBe(200);

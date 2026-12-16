@@ -16,6 +16,9 @@ on:
       - "package-lock.json"
       - ".github/workflows/shared-tests.yml"
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest

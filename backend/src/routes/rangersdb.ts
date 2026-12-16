@@ -1,48 +1,53 @@
 import { RangersDbDeckSchema } from "@earthborne-build/shared";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { rateLimit } from "../lib/auth/rate-limit.ts";
 import type { HonoEnv } from "../lib/hono-env.ts";
 
 // Proxied because RangersDB's GraphQL API only allows CORS requests from
 // rangersdb.com, so browsers cannot query it directly.
 const router = new Hono<HonoEnv>();
 
-router.get("/deck/:id", async (c) => {
-  const id = Number.parseInt(c.req.param("id"), 10);
+router.get(
+  "/deck/:id",
+  rateLimit({ scope: "rangersdb", limit: 30, windowMs: 60_000 }),
+  async (c) => {
+    const id = Number.parseInt(c.req.param("id"), 10);
 
-  if (
-    !Number.isSafeInteger(id) ||
-    id <= 0 ||
-    !/^\d+$/.test(c.req.param("id"))
-  ) {
-    throw new HTTPException(400, { message: "Invalid deck id." });
-  }
+    if (
+      !Number.isSafeInteger(id) ||
+      id <= 0 ||
+      !/^\d+$/.test(c.req.param("id"))
+    ) {
+      throw new HTTPException(400, { message: "Invalid deck id." });
+    }
 
-  const graphqlUrl = c.get("config").RANGERSDB_GRAPHQL_URL;
+    const graphqlUrl = c.get("config").RANGERSDB_GRAPHQL_URL;
 
-  const deckData = (await queryRangersDb(graphqlUrl, DECK_QUERY, { id })) as
-    | { rangers_deck_by_pk?: unknown }
-    | undefined;
-  const deck = deckData?.rangers_deck_by_pk;
+    const deckData = (await queryRangersDb(graphqlUrl, DECK_QUERY, { id })) as
+      | { rangers_deck_by_pk?: unknown }
+      | undefined;
+    const deck = deckData?.rangers_deck_by_pk;
 
-  if (!deck) {
-    throw new HTTPException(404, {
-      message: "Deck not found on RangersDB or not publicly accessible.",
-    });
-  }
+    if (!deck) {
+      throw new HTTPException(404, {
+        message: "Deck not found on RangersDB or not publicly accessible.",
+      });
+    }
 
-  const parsed = RangersDbDeckSchema.safeParse(deck);
+    const parsed = RangersDbDeckSchema.safeParse(deck);
 
-  if (!parsed.success) {
-    throw new HTTPException(502, {
-      message: "RangersDB returned a deck in an unexpected format.",
-    });
-  }
+    if (!parsed.success) {
+      throw new HTTPException(502, {
+        message: "RangersDB returned a deck in an unexpected format.",
+      });
+    }
 
-  parsed.data.cards = await fetchCardNames(graphqlUrl, parsed.data);
+    parsed.data.cards = await fetchCardNames(graphqlUrl, parsed.data);
 
-  return c.json(parsed.data);
-});
+    return c.json(parsed.data);
+  },
+);
 
 const DECK_QUERY = `
   query DeckById($id: Int!) {

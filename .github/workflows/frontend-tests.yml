@@ -18,6 +18,9 @@ on:
       - "package-lock.json"
       - ".github/workflows/frontend-tests.yml"
 
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest

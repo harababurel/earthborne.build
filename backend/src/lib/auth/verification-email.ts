@@ -31,7 +31,7 @@ export async function sendVerificationEmail(
 
   const template = verificationEmailTemplate({
     token,
-    verificationUrl: `${params.config.FRONTEND_URL}/auth/verify-email?token=${token}`,
+    verificationUrl: `${params.config.FRONTEND_URL}/auth/verify-email#token=${encodeURIComponent(token)}`,
   });
 
   await params.mailer.send(params.email, template.subject, template.text);

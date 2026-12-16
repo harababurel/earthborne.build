@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation, useSearchParams } from "wouter";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -25,9 +25,12 @@ function VerifyEmail() {
   const { t } = useTranslation();
   const toast = useToast();
   const [, navigate] = useLocation();
-  const [params] = useSearchParams();
 
-  const [token, setToken] = useState<string>(params.get("token") ?? "");
+  const [token, setToken] = useState<string>(readVerificationToken);
+
+  useEffect(() => {
+    removeVerificationTokenFromUrl();
+  }, []);
 
   const verifyEmailMutation = useVerifyEmailMutation();
 
@@ -163,3 +166,31 @@ function ResendVerificationDialog() {
 }
 
 export default VerifyEmail;
+
+function readVerificationToken() {
+  const hashParams = new URLSearchParams(window.location.hash.slice(1));
+  const hashToken = hashParams.get("token");
+  if (hashToken) return hashToken;
+
+  const queryParams = new URLSearchParams(window.location.search);
+  return queryParams.get("token") ?? "";
+}
+
+function removeVerificationTokenFromUrl() {
+  const url = new URL(window.location.href);
+
+  if (new URLSearchParams(url.hash.slice(1)).has("token")) {
+    url.hash = "";
+  }
+
+  if (url.searchParams.has("token")) {
+    url.searchParams.delete("token");
+  }
+
+  const search = url.searchParams.toString();
+  window.history.replaceState(
+    null,
+    "",
+    `${url.pathname}${search ? `?${search}` : ""}${url.hash}`,
+  );
+}

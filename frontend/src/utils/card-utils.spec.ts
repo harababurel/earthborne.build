@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import type { Card } from "@earthborne-build/shared";
 import { describe, expect, it } from "vitest";
 import {
@@ -120,8 +121,17 @@ describe("parseCardTextHtml", () => {
 
   it("maps explicit hr tags to styled separators", () => {
     expect(parseCardTextHtml("line 1<hr>line 2")).toBe(
-      "line 1<hr class='break'>line 2",
+      'line 1<hr class="break">line 2',
     );
+  });
+
+  it("strips unsafe HTML and event handlers", () => {
+    const result = parseCardTextHtml(
+      'Safe <img src="x" onerror="alert(1)"><script>alert(1)</script> text',
+    );
+    expect(result).not.toContain("<script");
+    expect(result).not.toContain("onerror");
+    expect(result).toContain("Safe");
   });
 
   it("renders known location symbols above location names", () => {

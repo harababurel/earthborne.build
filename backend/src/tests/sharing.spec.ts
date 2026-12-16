@@ -179,6 +179,26 @@ describe("sharing and decklists integration", () => {
     expect(updateRes.status).toBe(200);
     record = await getSharedDeck(ctx.db, deckId);
     expect(JSON.parse(record?.data ?? "{}").name).toBe("Legit Updated Deck");
+
+    // 5. Unauthenticated caller with the original device-1 X-Client-Id cannot
+    // mutate or delete an account-owned share.
+    const unauthUpdate = await ctx.app.request(`/v2/public/share/${deckId}`, {
+      method: "PUT",
+      body: JSON.stringify({ ...updatedDeck, history: [] }),
+      headers: {
+        "Content-Type": "application/json",
+        "X-Client-Id": "device-1",
+      },
+    });
+    expect(unauthUpdate.status).toBe(403);
+
+    const unauthDelete = await ctx.app.request(`/v2/public/share/${deckId}`, {
+      method: "DELETE",
+      headers: {
+        "X-Client-Id": "device-1",
+      },
+    });
+    expect(unauthDelete.status).toBe(403);
   });
 
   it("returns 404 when updating a missing share", async () => {
@@ -422,6 +442,7 @@ describe("sharing and decklists integration", () => {
       headers: {
         "Content-Type": "application/json",
         "X-Client-Id": "client-listed",
+        Cookie: cookie,
       },
     });
     expect(updateRes.status).toBe(200);

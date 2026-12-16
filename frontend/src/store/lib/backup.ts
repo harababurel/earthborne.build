@@ -4,11 +4,19 @@ import { migrate } from "../persist/migrate";
 import { VERSION } from "../persist/storage";
 import type { StoreState } from "../slices";
 
-type Backup = { data: StoreState; version: number };
+type Backup = { data: Record<string, unknown>; version: number };
+
+const RESTORABLE_SLICES = [
+  "achievements",
+  "app",
+  "data",
+  "settings",
+  "sharing",
+] as const;
 
 export function prepareBackup(state: StoreState) {
-  const data: Record<string, unknown> = appStorage.partialize(state);
-  data.metadata = undefined;
+  const partialized = appStorage.partialize(state);
+  const data = pickRestorableSlices(partialized);
 
   const backup = JSON.stringify({
     version: VERSION,
@@ -24,11 +32,26 @@ export async function restoreBackup(
 ): Promise<StoreState> {
   const file = JSON.parse(await buffer.text());
   assert(validateBackup(file), "Invalid backup file.");
+  const migrated = migrate(file.data as Partial<StoreState>, file.version);
   return {
     ...state,
     achievements: { completed: {} },
-    ...migrate(file.data, file.version),
+    ...pickRestorableSlices(migrated),
   };
+}
+
+function pickRestorableSlices(
+  source: Partial<StoreState>,
+): Partial<StoreState> {
+  const picked: Partial<StoreState> = {};
+
+  for (const key of RESTORABLE_SLICES) {
+    if (Object.hasOwn(source, key) && source[key] !== undefined) {
+      Object.assign(picked, { [key]: source[key] });
+    }
+  }
+
+  return picked;
 }
 
 function validateBackup(x: unknown): x is Backup {

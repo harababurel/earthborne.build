@@ -1,4 +1,5 @@
 import type { Card } from "@earthborne-build/shared";
+import DOMPurify from "dompurify";
 import type { TFunction } from "i18next";
 import {
   locationSymbolUrls,
@@ -40,6 +41,21 @@ const BUCK_ICON_HTML = [
   "</svg>",
   "</span>",
 ].join("");
+
+const CARD_HTML_SANITIZE_CONFIG = {
+  FORBID_TAGS: [
+    "script",
+    "style",
+    "iframe",
+    "object",
+    "embed",
+    "form",
+    "input",
+    "button",
+    "textarea",
+    "select",
+  ],
+};
 
 const OBJECTIVE_LINE_BREAK = "\u0000OBJECTIVE_LINE_BREAK\u0000";
 
@@ -165,7 +181,7 @@ export function parseCardTextHtml(
     .replaceAll("</o>", "</span>")
     .replaceAll("<c>", '<span class="card-choice-text">')
     .replaceAll("</c>", "</span>")
-    .replaceAll(/<hr\s*\/?>/g, "<hr class='break'>")
+    .replaceAll(/<hr\s*\/?>/g, '<hr class="break">')
     .replaceAll(/\[\[(.*?)\]\]/g, "<b><em>$1</em></b>")
     .replaceAll(/(\\?)\[((?:\w|_)+?)\]/g, (match, esc, token: string) => {
       if (esc === "\\") {
@@ -209,7 +225,7 @@ export function parseCardTextHtml(
     parsed = parsed.replaceAll(/\r?\n/g, "<br>");
   }
 
-  return parsed;
+  return DOMPurify.sanitize(parsed, CARD_HTML_SANITIZE_CONFIG);
 }
 
 // Turns an inline `[guide] <id>` reference into a link to its campaign guide
@@ -255,7 +271,10 @@ export function parseCustomizationTextHtml(customizationText: string) {
 }
 
 export function parseCardTitle(title: string) {
-  return title.replaceAll(/\[((?:\w|_)+?)\]/g, `<i class="icon-$1"></i>`);
+  return DOMPurify.sanitize(
+    title.replaceAll(/\[((?:\w|_)+?)\]/g, `<i class="icon-$1"></i>`),
+    CARD_HTML_SANITIZE_CONFIG,
+  );
 }
 
 // In ER, "special" cards are non-deck-buildable: role, aspect, path cards etc.

@@ -25,8 +25,7 @@ function Login() {
     evt.preventDefault();
     await loginMutation.mutateAsync({ email, password });
     const params = new URLSearchParams(search);
-    const redirect = params.get("redirect") || "/";
-    navigate(redirect);
+    navigate(sanitizeRedirect(params.get("redirect")));
   };
 
   return (
@@ -101,3 +100,9 @@ function Login() {
 }
 
 export default Login;
+
+function sanitizeRedirect(raw: string | null): string {
+  if (!raw?.startsWith("/") || raw.startsWith("//")) return "/";
+  if (raw.startsWith("/\\")) return "/";
+  return raw;
+}

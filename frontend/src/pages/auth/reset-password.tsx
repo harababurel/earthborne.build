@@ -117,9 +117,11 @@ function useResetToken() {
 
 function readResetToken() {
   const hashParams = new URLSearchParams(window.location.hash.slice(1));
-
   const hashToken = hashParams.get("token");
-  return hashToken ?? "";
+  if (hashToken) return hashToken;
+
+  const queryParams = new URLSearchParams(window.location.search);
+  return queryParams.get("token") ?? "";
 }
 
 function removeResetTokenFromUrl() {
@@ -129,5 +131,14 @@ function removeResetTokenFromUrl() {
     url.hash = "";
   }
 
-  window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+  if (url.searchParams.has("token")) {
+    url.searchParams.delete("token");
+  }
+
+  const search = url.searchParams.toString();
+  window.history.replaceState(
+    null,
+    "",
+    `${url.pathname}${search ? `?${search}` : ""}${url.hash}`,
+  );
 }

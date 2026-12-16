@@ -239,6 +239,7 @@ router.post(
             accountIdentity.id,
             verificationToken.email,
           );
+          await deleteSessionsByAccountId(tx, accountIdentity.account_id);
           return;
         }
 
@@ -336,7 +337,7 @@ router.post(
         });
 
         const template = passwordResetEmailTemplate({
-          resetUrl: `${c.get("config").FRONTEND_URL}/auth/reset-password?token=${encodeURIComponent(token)}`,
+          resetUrl: `${c.get("config").FRONTEND_URL}/auth/reset-password#token=${encodeURIComponent(token)}`,
         });
         await c.get("mailer").send(email, template.subject, template.text);
       }
@@ -418,6 +419,11 @@ router.get("/me", sessionAuth({ requireCompleteProfile: false }), async (c) => {
 
 router.patch(
   "/credentials",
+  rateLimit({
+    scope: "credentials",
+    limit: 10,
+    windowMs: AUTH_RATE_LIMIT_WINDOW_MS,
+  }),
   sessionAuth(),
   zodValidator("json", UpdateCredentialsRequestSchema),
   async (c) => {
@@ -524,6 +530,11 @@ router.delete("/credentials/pending-email", sessionAuth(), async (c) => {
 
 router.delete(
   "/",
+  rateLimit({
+    scope: "delete-account",
+    limit: 5,
+    windowMs: AUTH_RATE_LIMIT_WINDOW_MS,
+  }),
   sessionAuth({ requireCompleteProfile: false }),
   async (c) => {
     c.set("skipSessionCookieRefresh", true);
@@ -539,6 +550,11 @@ router.delete(
 
 router.post(
   "/complete-profile",
+  rateLimit({
+    scope: "complete-profile",
+    limit: 10,
+    windowMs: AUTH_RATE_LIMIT_WINDOW_MS,
+  }),
   sessionAuth({ requireCompleteProfile: false }),
   zodValidator("json", CompleteProfileRequestSchema),
   async (c) => {

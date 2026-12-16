@@ -45,6 +45,7 @@ export function sessionAuth(
       sessionToken,
       session.account_id,
       config.SESSION_EXPIRY_HOURS,
+      session.created_at,
     );
 
     c.set("session", session);
@@ -89,6 +90,7 @@ export function optionalSessionAuth(): MiddlewareHandler<HonoEnv> {
       sessionToken,
       session.account_id,
       config.SESSION_EXPIRY_HOURS,
+      session.created_at,
     );
 
     c.set("session", session);
