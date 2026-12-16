@@ -51,6 +51,7 @@ export function EventsTab({ campaign }: { campaign: Campaign }) {
           {campaign.events.map((entry, index) => {
             const resolved = !!entry.crossed_out;
             return (
+              // biome-ignore lint/suspicious/noArrayIndexKey: persisted events have no unique id and duplicates are allowed.
               <li className={css["event-item"]} key={`${entry.event}-${index}`}>
                 <button
                   aria-pressed={resolved}

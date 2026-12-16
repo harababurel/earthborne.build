@@ -8,16 +8,21 @@ type Props = {
   card: Card;
 };
 
+const EQUIP_SLOTS = Array.from({ length: MAX_EQUIP_VALUE }, (_, i) => i + 1);
+
 export function CardEquipLoad({ card }: Props) {
   if (card.equip_value == null) return null;
   const equipValue = card.equip_value;
   const colorCls = getCardColor(card);
   return (
     <div className={cx(css["equip-load"], colorCls)}>
-      {Array.from({ length: MAX_EQUIP_VALUE }, (_, i) => (
+      {EQUIP_SLOTS.map((slot) => (
         <span
-          key={`equip-${i + 1}`}
-          className={cx(css["equip-square"], i < equipValue && css["filled"])}
+          key={`equip-${slot}`}
+          className={cx(
+            css["equip-square"],
+            slot <= equipValue && css["filled"],
+          )}
         />
       ))}
     </div>

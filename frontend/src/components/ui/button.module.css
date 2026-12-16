@@ -15,7 +15,6 @@
     line-height: 1.45;
     user-select: none;
     cursor: pointer;
-    align-items: center;
     justify-content: center;
 
     &[disabled] {
