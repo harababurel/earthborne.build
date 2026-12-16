@@ -146,7 +146,7 @@ function getInitialAchievementsSyncState(): AchievementsSyncState {
   };
 }
 
-function getInitialSyncState(): SyncState {
+export function getInitialSyncState(): SyncState {
   return {
     sync: {
       settings: getInitialSettingsSyncState(),

@@ -43,6 +43,9 @@ const BUCK_ICON_HTML = [
 ].join("");
 
 const CARD_HTML_SANITIZE_CONFIG = {
+  // Bundled rules.html uses anchor ids like #clear, #role, and #attributes
+  // that DOMPurify's default SANITIZE_DOM strips as DOM-clobbering names.
+  SANITIZE_DOM: false,
   FORBID_TAGS: [
     "script",
     "style",

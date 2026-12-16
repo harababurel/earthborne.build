@@ -136,7 +136,7 @@ router.delete(
   "/:id",
   rateLimit({
     scope: "share-delete",
-    limit: 60,
+    limit: 120,
     windowMs: SHARE_RATE_LIMIT_WINDOW_MS,
   }),
   optionalSessionAuth(),

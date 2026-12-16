@@ -3,6 +3,7 @@ import { appStorage } from "../persist";
 import { migrate } from "../persist/migrate";
 import { VERSION } from "../persist/storage";
 import type { StoreState } from "../slices";
+import { getInitialSyncState } from "../slices/sync";
 
 type Backup = { data: Record<string, unknown>; version: number };
 
@@ -35,6 +36,7 @@ export async function restoreBackup(
   const migrated = migrate(file.data as Partial<StoreState>, file.version);
   return {
     ...state,
+    ...getInitialSyncState(),
     achievements: { completed: {} },
     ...pickRestorableSlices(migrated),
   };

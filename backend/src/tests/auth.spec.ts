@@ -618,6 +618,7 @@ describe("account auth routes", () => {
       headers: { "Content-Type": "application/json" },
     });
     expect(verify.status).toBe(200);
+    expect(verify.headers.get("set-cookie")).toContain("Max-Age=0");
     const oldSessionAfterEmailChange = await ctx.app.request(
       "/v2/account/auth/me",
       { headers: { Cookie: cookie } },

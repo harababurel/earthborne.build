@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+const PLACEHOLDER_ADMIN_API_KEYS = new Set([
+  "change-me-to-a-long-random-secret",
+  "replace-with-a-random-secret",
+]);
+
 export const configSchema = z
   .object({
     ADMIN_API_KEY: z.string().min(16),
@@ -35,7 +40,7 @@ export const configSchema = z
   .superRefine((data, ctx) => {
     if (
       data.NODE_ENV === "production" &&
-      data.ADMIN_API_KEY === "change-me-to-a-long-random-secret"
+      PLACEHOLDER_ADMIN_API_KEYS.has(data.ADMIN_API_KEY)
     ) {
       ctx.addIssue({
         code: "custom",

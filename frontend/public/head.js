@@ -35,8 +35,12 @@ function getColorThemePreference() {
 }
 
 function retryFailedDynamicImport() {
-  if (!window.location.hash.includes("retry_failed_dynamic_import")) {
-    window.location.hash = "retry_failed_dynamic_import";
+  try {
+    if (!sessionStorage.getItem("retry_failed_dynamic_import")) {
+      sessionStorage.setItem("retry_failed_dynamic_import", "1");
+      window.location.reload();
+    }
+  } catch {
     window.location.reload();
   }
 }

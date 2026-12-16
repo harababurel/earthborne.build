@@ -15,22 +15,37 @@ const MARKDOWN_SANITIZE_CONFIG = {
     "embed",
     "svg",
     "math",
+    "video",
+    "audio",
+    "source",
+    "track",
+    "picture",
   ],
-  FORBID_ATTR: ["style", "srcset", "formaction"],
-  ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|\/|#)/i,
+  FORBID_ATTR: ["style", "srcset", "formaction", "background", "poster"],
+  ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|\/(?!\/)|#)/i,
 };
+
+function isSameOriginUrl(rawUrl: string): boolean {
+  try {
+    const base = window.location.origin;
+    const parsed = new URL(rawUrl, base);
+    return parsed.origin === base;
+  } catch {
+    return false;
+  }
+}
 
 function hardenMarkdownNode(node: Element) {
   if (node.tagName === "IMG") {
     const src = node.getAttribute("src")?.trim() ?? "";
-    if (!src.startsWith("/") || src.startsWith("//")) {
+    if (!src || !isSameOriginUrl(src)) {
       node.removeAttribute("src");
     }
   }
 
   if (node.tagName === "A") {
     const href = node.getAttribute("href")?.trim() ?? "";
-    if (/^https?:/i.test(href)) {
+    if (href && !href.startsWith("#") && !isSameOriginUrl(href)) {
       node.setAttribute("rel", "noopener noreferrer nofollow");
     }
   }

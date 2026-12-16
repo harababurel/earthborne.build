@@ -16,8 +16,6 @@ server {
     listen [::]:80;
     server_name earthborne.build;
 
-    include /etc/nginx/snippets/earthborne-security-headers.conf;
-
     # Frontend — built static files
     root /srv/earthborne.build/frontend/dist;
     index index.html;
@@ -35,7 +33,7 @@ server {
     }
 
     # Card images — proxied to backend which reads from IMAGE_DIR on disk.
-    # Images are immutably cached (card art never changes for a given code).
+    # Hono's secureHeaders() and routes/images.ts set Cache-Control and security headers.
     location /images/ {
         proxy_pass         http://127.0.0.1:8686;
         proxy_http_version 1.1;
@@ -44,8 +42,6 @@ server {
         proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
         proxy_set_header   X-Forwarded-Proto $scheme;
         proxy_cache_valid  200 1y;
-        include /etc/nginx/snippets/earthborne-security-headers.conf;
-        add_header         Cache-Control "public, max-age=31536000, immutable" always;
     }
 
     # Initial profile upload supports up to 10 MB of local decks/campaigns.
@@ -59,7 +55,7 @@ server {
         proxy_set_header   X-Forwarded-Proto $scheme;
     }
 
-    # Backend API proxy (public routes)
+    # Backend API proxy (public routes; security headers come from Hono)
     location ~ ^/(v2|version|up)(/|$) {
         proxy_pass         http://127.0.0.1:8686;
         proxy_http_version 1.1;
@@ -69,7 +65,9 @@ server {
         proxy_set_header   X-Forwarded-Proto $scheme;
     }
 
-    # Admin API — restricted to loopback (adjust allow list for VPN/admin IPs).
+    # Admin API — restricted to loopback. Note: if nginx sits behind a local
+    # tunnel/proxy (such as cloudflared), configure real_ip first or remove
+    # this location from the public server block entirely.
     location ^~ /admin {
         allow 127.0.0.1;
         allow ::1;

@@ -99,11 +99,19 @@ export function useResetPasswordMutation() {
 
 export function useVerifyEmailMutation() {
   const client = useHttpClient();
+  const queryClient = useQueryClient();
+  const refreshSession = useStore((state) => state.refreshSession);
 
   return useMutation({
     mutationKey: ["auth", "verify-email"],
     mutationFn: (payload: Parameters<typeof postVerifyEmail>[1]) =>
       postVerifyEmail(client, payload),
+    onSuccess: async () => {
+      await refreshSession(client);
+      void queryClient.invalidateQueries({
+        queryKey: authKeys.session(),
+      });
+    },
   });
 }
 

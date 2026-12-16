@@ -201,7 +201,7 @@ router.post(
   async (c) => {
     const { token } = c.req.valid("json");
 
-    await c
+    const emailChanged = await c
       .get("db")
       .transaction()
       .execute(async (tx) => {
@@ -240,7 +240,7 @@ router.post(
             verificationToken.email,
           );
           await deleteSessionsByAccountId(tx, accountIdentity.account_id);
-          return;
+          return true;
         }
 
         if (accountIdentity.email !== verificationToken.email) {
@@ -253,7 +253,12 @@ router.post(
           tx,
           verificationToken.account_identity_id,
         );
+        return false;
       });
+
+    if (emailChanged) {
+      clearAuthSessionCookie(c);
+    }
 
     return new Response(null, { status: 200 });
   },

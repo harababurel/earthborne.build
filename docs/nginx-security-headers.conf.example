@@ -1,13 +1,14 @@
 # Shared security headers for earthborne.build
 #
 # Place in: /etc/nginx/snippets/earthborne-security-headers.conf
-# Include this snippet in every location block that sets `add_header`
+# Include this snippet in every static location block that sets `add_header`
 # (nginx drops inherited server-level `add_header` directives whenever a
 # location block declares any `add_header` of its own).
+# Proxied backend locations already receive Hono's secureHeaders() middleware.
 
 add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
 add_header Cross-Origin-Opener-Policy "same-origin" always;
 add_header X-Frame-Options "DENY" always;
 add_header X-Content-Type-Options "nosniff" always;
 add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://plausible.harababurel.com https://challenges.cloudflare.com; connect-src 'self' https://plausible.harababurel.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'" always;
+add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://plausible.harababurel.com https://challenges.cloudflare.com; connect-src 'self' https://plausible.harababurel.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; img-src 'self' data: https://thelivingvalley.earthbornegames.com https://earthbornegames.com; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'" always;

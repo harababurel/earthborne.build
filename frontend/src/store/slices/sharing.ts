@@ -111,19 +111,44 @@ export const createSharingSlice: StateCreator<
 
   async deleteAllShares() {
     const state = get();
+    const ids = Object.keys(state.sharing.decks);
 
-    // TODO: surface this error.
-    await Promise.all(
-      Object.keys(state.sharing.decks).map((id) =>
-        deleteShare(selectClientId(state), id),
-      ),
-    ).catch(console.error);
+    const results = await Promise.allSettled(
+      ids.map(async (id) => {
+        try {
+          await deleteShare(selectClientId(state), id);
+        } catch (error) {
+          if (!(error instanceof ApiError && error.status === 404)) {
+            throw error;
+          }
+        }
+        return id;
+      }),
+    );
 
-    set({
-      sharing: {
-        decks: {},
-        listed: {},
-      },
+    const deletedIds = new Set<string>();
+    for (const result of results) {
+      if (result.status === "fulfilled") {
+        deletedIds.add(result.value);
+      } else {
+        console.error(result.reason);
+      }
+    }
+
+    set((prev) => {
+      const decks = { ...prev.sharing.decks };
+      const listed = { ...prev.sharing.listed };
+      for (const id of deletedIds) {
+        delete decks[id];
+        delete listed[id];
+      }
+      return {
+        sharing: {
+          ...prev.sharing,
+          decks,
+          listed,
+        },
+      };
     });
 
     await dehydrate(get(), "app");

@@ -125,13 +125,15 @@ describe("parseCardTextHtml", () => {
     );
   });
 
-  it("strips unsafe HTML and event handlers", () => {
+  it("strips unsafe HTML and event handlers while preserving rules anchor ids", () => {
     const result = parseCardTextHtml(
-      'Safe <img src="x" onerror="alert(1)"><script>alert(1)</script> text',
+      'Safe <img src="x" onerror="alert(1)"><script>alert(1)</script><h3 id="role">Role</h3><h3 id="clear">Clear</h3><h3 id="attributes">Attributes</h3>',
     );
     expect(result).not.toContain("<script");
     expect(result).not.toContain("onerror");
-    expect(result).toContain("Safe");
+    expect(result).toContain('id="role"');
+    expect(result).toContain('id="clear"');
+    expect(result).toContain('id="attributes"');
   });
 
   it("renders known location symbols above location names", () => {

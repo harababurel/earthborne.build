@@ -5,7 +5,7 @@ import { HTTPException } from "hono/http-exception";
 import { getClientIp } from "../client-ip.ts";
 import type { HonoEnv } from "../hono-env.ts";
 
-type Bucket = { count: number; resetAt: number };
+type Bucket = { count: number; limit: number; resetAt: number };
 
 type RateLimitOptions = {
   scope: string;
@@ -54,7 +54,11 @@ export function rateLimit(
         if (!bucket && buckets.size >= MAX_BUCKETS) {
           evictOverflow(now);
         }
-        bucket = { count: 0, resetAt: now + options.windowMs };
+        bucket = {
+          count: 0,
+          limit: options.limit,
+          resetAt: now + options.windowMs,
+        };
         buckets.set(key, bucket);
       }
 
@@ -88,6 +92,16 @@ function evictExpiredBuckets(now: number) {
 function evictOverflow(now: number) {
   evictExpiredBuckets(now);
 
+  // Evict oldest under-limit entries first so floods cannot flush active lockouts.
+  if (buckets.size >= MAX_BUCKETS) {
+    for (const [key, bucket] of buckets) {
+      if (bucket.count <= bucket.limit) {
+        buckets.delete(key);
+        if (buckets.size < MAX_BUCKETS) return;
+      }
+    }
+  }
+
   while (buckets.size >= MAX_BUCKETS) {
     const oldest = buckets.keys().next().value;
     if (oldest === undefined) break;
@@ -98,31 +112,45 @@ function evictOverflow(now: number) {
 export function normalizeIpKey(rawIp: string | undefined): string {
   if (!rawIp) return "unknown";
   const trimmed = rawIp.trim().toLowerCase();
-  const ipVersion = isIP(trimmed);
-  if (ipVersion !== 6) return trimmed || "unknown";
+  const withoutZone = trimmed.split("%")[0] ?? trimmed;
+  const ipVersion = isIP(withoutZone);
 
-  // Collapse IPv4-mapped IPv6 addresses (::ffff:1.2.3.4) to their IPv4 part.
-  if (trimmed.startsWith("::ffff:") && isIP(trimmed.slice(7)) === 4) {
-    return trimmed.slice(7);
+  if (ipVersion === 4) return withoutZone;
+  if (ipVersion !== 6) return "unknown";
+
+  const expanded = expandIpv6Groups(withoutZone);
+  if (!expanded) return "unknown";
+
+  // Collapse IPv4-mapped IPv6 addresses (both dotted ::ffff:1.2.3.4 and hex
+  // ::ffff:0102:0304 forms) to their IPv4 address.
+  if (
+    expanded[0] === "0000" &&
+    expanded[1] === "0000" &&
+    expanded[2] === "0000" &&
+    expanded[3] === "0000" &&
+    expanded[4] === "0000" &&
+    expanded[5] === "ffff"
+  ) {
+    const hi = Number.parseInt(expanded[6] ?? "0", 16);
+    const lo = Number.parseInt(expanded[7] ?? "0", 16);
+    return `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
   }
 
   // Bucket IPv6 clients by /64 prefix so rotating addresses within one
   // allocation cannot bypass per-IP rate limits or exhaust memory.
-  const expanded = expandIpv6Groups(trimmed);
-  if (!expanded) return trimmed;
   return `${expanded.slice(0, 4).join(":")}::/64`;
 }
 
 function expandIpv6Groups(address: string): string[] | null {
-  const withoutZone = address.split("%")[0] ?? address;
-  const parts = withoutZone.split("::");
+  const parts = address.split("::");
   if (parts.length > 2) return null;
 
   const head = parts[0] ? parts[0].split(":") : [];
   const tail = parts[1] ? parts[1].split(":") : [];
 
-  if (tail.length > 0 && tail[tail.length - 1]?.includes(".")) {
-    const ipv4 = tail.pop();
+  const ipv4Host = tail.length > 0 ? tail : head;
+  if (ipv4Host.length > 0 && ipv4Host[ipv4Host.length - 1]?.includes(".")) {
+    const ipv4 = ipv4Host.pop();
     if (!ipv4 || isIP(ipv4) !== 4) return null;
     const [a, b, c, d] = ipv4.split(".").map(Number);
     if (
@@ -133,7 +161,7 @@ function expandIpv6Groups(address: string): string[] | null {
     ) {
       return null;
     }
-    tail.push(((a << 8) | b).toString(16), ((c << 8) | d).toString(16));
+    ipv4Host.push(((a << 8) | b).toString(16), ((c << 8) | d).toString(16));
   }
 
   const missing = 8 - (head.length + tail.length);
