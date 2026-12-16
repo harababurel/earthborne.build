@@ -24,11 +24,6 @@ updates:
           - version-update:semver-major
           - version-update:semver-minor
           - version-update:semver-patch
-      - dependency-name: sharp
-        update-types:
-          - version-update:semver-major
-          - version-update:semver-minor
-          - version-update:semver-patch
       - dependency-name: lefthook
         update-types:
           - version-update:semver-major
@@ -69,6 +64,10 @@ updates:
     cooldown:
       default-days: 5
     groups:
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"
       actions:
         patterns:
           - "*"

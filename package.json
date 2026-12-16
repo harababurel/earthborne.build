@@ -35,7 +35,6 @@
   },
   "allowScripts": {
     "better-sqlite3@12.11.1": true,
-    "sharp@0.35.6": true,
     "lefthook@2.1.1": true,
     "core-js": false
   }

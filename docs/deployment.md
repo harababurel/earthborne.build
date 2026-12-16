@@ -30,8 +30,8 @@ error, check `npm install-scripts ls` first; anything unreviewed there means the
 addon was silently skipped, and `npm rebuild better-sqlite3` fixes it once the
 package is approved.
 
-Approvals are pinned to exact versions, so **bumping `better-sqlite3`, `sharp`,
-or `lefthook` invalidates them.** Re-run `npm install-scripts approve <pkg>`
+Approvals are pinned to exact versions, so **bumping `better-sqlite3` or
+`lefthook` invalidates them.** Re-run `npm install-scripts approve <pkg>`
 after any such upgrade, or the next clean install produces a backend that will
 not boot.
 
