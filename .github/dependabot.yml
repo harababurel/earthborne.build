@@ -1,0 +1,50 @@
+# Weekly grouped dependency PRs (minor and patch only) for npm workspaces and
+# GitHub Actions. CI runs on each PR; nothing merges automatically.
+# Security fixes arrive separately via GitHub's Dependabot security updates.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: sunday
+    # Wait for newly published releases to settle so quickly-yanked or
+    # compromised npm packages do not reach a PR.
+    cooldown:
+      default-days: 5
+    ignore:
+      # Pinned by exact version in root package.json allowScripts (npm 12);
+      # bump by hand so allowScripts is updated in the same commit.
+      - dependency-name: better-sqlite3
+      - dependency-name: sharp
+      - dependency-name: lefthook
+      # Coupled to the Playwright container image version in CI and package.json.
+      - dependency-name: "@playwright/test"
+      # Biome minor bumps can add lint rules that fail unrelated grouped PRs.
+      - dependency-name: "@biomejs/biome"
+        update-types:
+          - version-update:semver-minor
+          - version-update:semver-major
+      # Handle major version upgrades deliberately by hand.
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
+    groups:
+      dependencies:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: sunday
+    cooldown:
+      default-days: 5
+    groups:
+      actions:
+        patterns:
+          - "*"

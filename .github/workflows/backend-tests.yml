@@ -6,10 +6,16 @@ on:
       - main
     paths:
       - "backend/**"
+      - "shared/**"
+      - "package.json"
+      - "package-lock.json"
       - ".github/workflows/backend-tests.yml"
   pull_request:
     paths:
       - "backend/**"
+      - "shared/**"
+      - "package.json"
+      - "package-lock.json"
       - ".github/workflows/backend-tests.yml"
 
 jobs:
