@@ -23,8 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     name: Check
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           cache: "npm"
           node-version-file: "package.json"
@@ -36,8 +36,8 @@ jobs:
     runs-on: ubuntu-latest
     name: Test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           cache: "npm"
           node-version-file: "package.json"
@@ -57,15 +57,15 @@ jobs:
       VITE_CARD_IMAGE_URL: ${{ vars.VITE_CARD_IMAGE_URL }}
       VITE_SHOW_PREVIEW_BANNER: ${{ vars.VITE_SHOW_PREVIEW_BANNER }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           cache: "npm"
           node-version-file: "package.json"
       - run: npm ci
       - run: npm run prepare:e2e
       - run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: playwright-report
