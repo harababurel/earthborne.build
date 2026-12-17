@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDataVersionTimestamp } from "./formatting";
+import { formatDataVersionTimestamp, formatUtcDate } from "./formatting";
 
 describe("formatDataVersionTimestamp", () => {
   it("formats the timestamp in UTC with an explicit relative age", () => {
@@ -20,5 +20,15 @@ describe("formatDataVersionTimestamp", () => {
         "en-US",
       ),
     ).toBe("2026-05-07 10:49:33 UTC (1 week ago)");
+  });
+});
+
+describe("formatUtcDate", () => {
+  it("formats an ISO timestamp as YYYY-MM-DD in UTC", () => {
+    expect(formatUtcDate("2026-12-16T23:30:00+02:00")).toBe("2026-12-16");
+  });
+
+  it("returns an empty string for invalid dates", () => {
+    expect(formatUtcDate("not-a-date")).toBe("");
   });
 });

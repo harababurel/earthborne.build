@@ -2,6 +2,7 @@ import { BookOpenTextIcon, CircleHelpIcon, KeyboardIcon } from "lucide-react";
 import { Fragment, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
+import { formatDataVersionTimestamp, formatUtcDate } from "@/utils/formatting";
 import { useHotkey } from "@/utils/use-hotkey";
 import css from "./help-menu.module.css";
 import { Socials } from "./socials";
@@ -18,10 +19,29 @@ import {
 } from "./ui/modal";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 
+const appBuild = import.meta.env.VITE_APP_BUILD;
+const appBuildTime = import.meta.env.VITE_APP_BUILD_TIME;
+const appBuildUrl = import.meta.env.VITE_APP_BUILD_URL;
+
 export function HelpMenu() {
   const [keyboardShortcutsOpen, setKeyboardShortcutsOpen] = useState(false);
 
   const { t } = useTranslation();
+
+  const shortBuild = formatShortBuild(appBuild);
+  const buildDate = formatUtcDate(appBuildTime);
+  const buildLabel = [
+    buildDate ? `${t("settings.app.built")} ${buildDate}` : "",
+    shortBuild,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const buildTooltip = [
+    appBuildTime ? formatDataVersionTimestamp(appBuildTime) : "",
+    appBuild,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   const shortcuts: [string, { keybind: string; description: string }[]][] =
     useMemo(
@@ -292,6 +312,28 @@ export function HelpMenu() {
             </Link>
             <hr />
             <Socials className={css["socials"]} />
+            {buildLabel && (
+              <>
+                <hr />
+                <div className={css["build"]}>
+                  {appBuildUrl ? (
+                    <a
+                      className={css["build-link"]}
+                      href={appBuildUrl}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                      title={buildTooltip}
+                    >
+                      {buildLabel}
+                    </a>
+                  ) : (
+                    <span className={css["build-link"]} title={buildTooltip}>
+                      {buildLabel}
+                    </span>
+                  )}
+                </div>
+              </>
+            )}
           </DropdownMenu>
         </PopoverContent>
       </Popover>
@@ -333,4 +375,9 @@ export function HelpMenu() {
       </Dialog>
     </>
   );
+}
+
+function formatShortBuild(build: string | undefined): string {
+  if (!build) return "";
+  return /^[0-9a-f]{40}$/i.test(build) ? build.slice(0, 7) : build;
 }

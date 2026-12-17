@@ -42,6 +42,17 @@ export function formatDataVersionTimestamp(
   return `${formatUtcDateTime(parsed)} (${formatRelativeTime(parsed, now, locale)})`;
 }
 
+export function formatUtcDate(date: string | number) {
+  const parsed = parseDateAsUtc(date);
+  if (!parsed) return "";
+
+  return [
+    parsed.getUTCFullYear(),
+    padDatePart(parsed.getUTCMonth() + 1),
+    padDatePart(parsed.getUTCDate()),
+  ].join("-");
+}
+
 export function formatRelationTitle(id: string) {
   return i18next.t(`common.relations.${id}`);
 }
