@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@earthborne-build/shared": "^0.1.0",
-    "@fast-csv/parse": "5.0.8",
+    "@fast-csv/parse": "5.0.9",
     "@hono/node-server": "2.1.13",
     "better-sqlite3": "12.11.1",
     "hono": "4.13.27",
