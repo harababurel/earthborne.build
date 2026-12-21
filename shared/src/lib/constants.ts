@@ -142,10 +142,12 @@ export const KEYWORDS = [
 
 export type Keyword = string;
 
-// Challenge icons on challenge cards.
+// Challenge icons on challenge cards, in canonical display order.
+export const CHALLENGE_ICON_ORDER = ["sun", "mountain", "crest"] as const;
+
 export const CHALLENGE_ICONS = ["crest", "mountain", "sun"] as const;
 
-export type ChallengeIcon = (typeof CHALLENGE_ICONS)[number];
+export type ChallengeIcon = (typeof CHALLENGE_ICON_ORDER)[number];
 
 // Deck construction constants.
 export const DECK_SIZE = 30;

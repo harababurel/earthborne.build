@@ -173,6 +173,7 @@ export {
   type BackgroundType,
   CARD_TYPE_ORDER,
   type CardType,
+  CHALLENGE_ICON_ORDER,
   CHALLENGE_ICONS,
   type ChallengeIcon,
   COMPARISON_OPERATOR,

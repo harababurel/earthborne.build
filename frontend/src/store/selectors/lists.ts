@@ -1,5 +1,9 @@
 import type { Card } from "@earthborne-build/shared";
-import { APPROACH_ORDER, ASPECT_ORDER } from "@earthborne-build/shared";
+import {
+  APPROACH_ORDER,
+  ASPECT_ORDER,
+  CHALLENGE_ICON_ORDER,
+} from "@earthborne-build/shared";
 import { createSelector } from "reselect";
 import {
   displayAttribute,
@@ -806,8 +810,6 @@ export const selectApproachIconOptions = createSelector(
 /**
  * Challenge Icons
  */
-
-const CHALLENGE_ICON_ORDER = ["sun", "mountain", "crest"] as const;
 
 export const selectChallengeIconMapper = createSelector(
   selectLocaleSortingCollator,

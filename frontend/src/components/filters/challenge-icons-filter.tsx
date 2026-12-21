@@ -1,3 +1,4 @@
+import { CHALLENGE_ICON_ORDER } from "@earthborne-build/shared";
 import { useTranslation } from "react-i18next";
 import { useStore } from "@/store";
 import {
@@ -12,8 +13,6 @@ import css from "./challenge-icons-filter.module.css";
 import type { FilterProps } from "./filters.types";
 import { FilterContainer } from "./primitives/filter-container";
 import { useFilter } from "./primitives/filter-hooks";
-
-const CHALLENGE_ICON_ORDER = ["sun", "mountain", "crest"] as const;
 
 export function ChallengeIconsFilter(props: FilterProps) {
   const { id, resolvedDeck, targetDeck } = props;
