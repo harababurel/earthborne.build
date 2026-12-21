@@ -90,18 +90,38 @@ describe("filter: challenge icons", () => {
     const sunOnly = { challenge_sun: "Suffer 1 fatigue." } as any;
     const mountainOnly = { challenge_mountain: "Exhaust this being." } as any;
     const crestOnly = { challenge_crest: "Suffer 1 injury." } as any;
+    const sunAndCrest = {
+      challenge_sun: "Move this being.",
+      challenge_crest: "Suffer 1 injury.",
+    } as any;
+    const allThree = {
+      challenge_sun: "Move.",
+      challenge_mountain: "Exhaust.",
+      challenge_crest: "Injure.",
+    } as any;
     const none = { text: "No challenge effects." } as any;
+    const emptyStrings = {
+      challenge_sun: "",
+      challenge_mountain: null,
+      challenge_crest: undefined,
+    } as any;
 
     const sunFilter = filterChallengeIcons(["sun"]);
     expect(sunFilter?.(sunOnly)).toBe(true);
     expect(sunFilter?.(mountainOnly)).toBe(false);
+    expect(sunFilter?.(sunAndCrest)).toBe(true);
+    expect(sunFilter?.(allThree)).toBe(true);
     expect(sunFilter?.(none)).toBe(false);
+    expect(sunFilter?.(emptyStrings)).toBe(false);
 
     const multiFilter = filterChallengeIcons(["mountain", "crest"]);
     expect(multiFilter?.(sunOnly)).toBe(false);
     expect(multiFilter?.(mountainOnly)).toBe(true);
     expect(multiFilter?.(crestOnly)).toBe(true);
+    expect(multiFilter?.(sunAndCrest)).toBe(true);
+    expect(multiFilter?.(allThree)).toBe(true);
     expect(multiFilter?.(none)).toBe(false);
+    expect(multiFilter?.(emptyStrings)).toBe(false);
   });
 });
 
