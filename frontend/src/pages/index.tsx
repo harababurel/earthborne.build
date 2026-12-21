@@ -12,7 +12,6 @@ import { useTabUrlState } from "@/components/ui/tabs.hooks";
 import { ListLayout } from "@/layouts/list-layout";
 import { ListLayoutContextProvider } from "@/layouts/list-layout-context-provider";
 import { useStore } from "@/store";
-import { selectCampaigns } from "@/store/selectors/campaigns";
 import { selectIsInitialized } from "@/store/selectors/shared";
 import {
   browseTabListCardType,
@@ -27,8 +26,6 @@ function Index() {
     "ranger",
     "type",
   );
-
-  const campaigns = useStore(selectCampaigns);
 
   const activeListId = useStore((state) => state.activeList);
   const isInitalized = useStore(selectIsInitialized);
@@ -84,7 +81,6 @@ function Index() {
               icon: <MapIcon />,
               title: t("campaign.title"),
               content: <CampaignCollection />,
-              badge: campaigns.length === 0,
             },
           ]}
           sidebarWidthMax="var(--sidebar-width-one-col)"
