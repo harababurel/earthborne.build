@@ -35,7 +35,7 @@ export function ChallengeIconsFilter(props: FilterProps) {
 
   const { onReset, onChange, onOpenChange, locked } = useFilter<string[]>(id);
 
-  if (!options.length) return null;
+  if (!options.length && !filter.value.length) return null;
 
   const optionCodes = new Set(options.map((o) => o.code));
 
@@ -55,17 +55,22 @@ export function ChallengeIconsFilter(props: FilterProps) {
         type="multiple"
         value={filter.value}
       >
-        {CHALLENGE_ICON_ORDER.filter((icon) => optionCodes.has(icon)).map(
-          (icon) => (
+        {CHALLENGE_ICON_ORDER.filter(
+          (icon) => optionCodes.has(icon) || filter.value.includes(icon),
+        ).map((icon) => {
+          const label = t(`common.challenge.${icon}`);
+
+          return (
             <ToggleGroupItem
               key={icon}
-              tooltip={t(`common.challenge.${icon}`)}
+              aria-label={label}
+              tooltip={label}
               value={icon}
             >
               <i aria-hidden="true" className={`core-${icon} ${css["icon"]}`} />
             </ToggleGroupItem>
-          ),
-        )}
+          );
+        })}
       </ToggleGroup>
     </FilterContainer>
   );

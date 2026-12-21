@@ -53,15 +53,20 @@ export function ApproachIconsFilter(props: FilterProps) {
         value={filter.value}
       >
         {APPROACH_ORDER.filter((approach) => optionCodes.has(approach)).map(
-          (approach) => (
-            <ToggleGroupItem
-              key={approach}
-              tooltip={t(`common.skill.${approach}`)}
-              value={approach}
-            >
-              <ApproachIcon approach={approach as ApproachKey} />
-            </ToggleGroupItem>
-          ),
+          (approach) => {
+            const label = t(`common.skill.${approach}`);
+
+            return (
+              <ToggleGroupItem
+                key={approach}
+                aria-label={label}
+                tooltip={label}
+                value={approach}
+              >
+                <ApproachIcon approach={approach as ApproachKey} />
+              </ToggleGroupItem>
+            );
+          },
         )}
       </ToggleGroup>
     </FilterContainer>
