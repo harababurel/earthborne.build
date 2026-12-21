@@ -25,6 +25,8 @@ export type AspectRequirementFilter = {
 
 export type ApproachIconsFilter = string[];
 
+export type ChallengeIconsFilter = string[];
+
 export type EquipFilter = [number, number] | undefined;
 
 // Stub — ER has no XP levels.
@@ -71,6 +73,7 @@ export type FilterMapping = {
   asset: AssetFilter;
   aspect_requirement: AspectRequirementFilter;
   card_type: CardTypeFilter;
+  challenge_icons: ChallengeIconsFilter;
   cost: CostFilter;
   cycle: MultiselectFilter;
   encounter_set: MultiselectFilter;

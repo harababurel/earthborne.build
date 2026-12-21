@@ -20,6 +20,7 @@ import { ApproachIconsFilter } from "./approach-icons-filter";
 import { AspectRequirementFilter } from "./aspect-requirement-filter";
 import { AssetFilter } from "./asset-filter";
 import { CardTypeFilter } from "./card-type-filter";
+import { ChallengeIconsFilter } from "./challenge-icons-filter";
 import { CostFilter } from "./cost-filter";
 import { CycleFilter } from "./cycle-filter";
 import { EncounterSetFilter } from "./encounter-set-filter";
@@ -134,6 +135,9 @@ export function Filters(props: Props) {
                     className={css["card-type-filter"]}
                     {...params}
                   />
+                )}
+                {filter === "challenge_icons" && (
+                  <ChallengeIconsFilter {...params} />
                 )}
                 {filter === "cost" && <CostFilter {...params} />}
                 {filter === "cycle" && <CycleFilter {...params} />}

@@ -163,6 +163,7 @@ export const createListsSlice: StateCreator<StoreState, [], [], ListsSlice> = (
         case "illustrator":
         case "action":
         case "approach_icons":
+        case "challenge_icons":
         case "cycle":
         case "encounter_set":
         case "set":
@@ -731,6 +732,7 @@ function makeFilterValue(
     case "illustrator":
     case "action":
     case "approach_icons":
+    case "challenge_icons":
     case "cycle":
     case "encounter_set":
     case "pack":
@@ -865,6 +867,7 @@ function cardsFilters({
     "cost",
     "equip",
     "approach_icons",
+    "challenge_icons",
     "trait",
     "properties",
     "pack",

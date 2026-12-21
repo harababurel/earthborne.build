@@ -459,6 +459,11 @@
         "reward": "Reward",
         "specialty": "Specialty"
       },
+      "challenge": {
+        "crest": "Crest",
+        "mountain": "Mountain",
+        "sun": "Sun"
+      },
       "clear": "Clear",
       "cost": {
         "none": "No cost",
@@ -1325,6 +1330,9 @@
       },
       "card_access": {
         "title": "Card access"
+      },
+      "challenge_icons": {
+        "title": "Challenge effects"
       },
       "cost": {
         "even": "Even",

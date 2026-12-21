@@ -15,6 +15,7 @@ type AttributeFilter = {
 import type {
   ApproachIconsFilter,
   AspectRequirementFilter,
+  ChallengeIconsFilter,
   CostFilter,
   EquipFilter,
   List,
@@ -239,6 +240,29 @@ export function filterApproachIcons(
           return !!card.approach_exploration;
         case "connection":
           return !!card.approach_connection;
+        default:
+          return false;
+      }
+    });
+}
+
+/**
+ * Challenge icons — match cards with at least one selected challenge effect.
+ */
+export function filterChallengeIcons(
+  filterState: ChallengeIconsFilter,
+): Filter | undefined {
+  if (isEmpty(filterState)) return undefined;
+
+  return (card: Card) =>
+    filterState.some((icon) => {
+      switch (icon) {
+        case "sun":
+          return !!card.challenge_sun;
+        case "mountain":
+          return !!card.challenge_mountain;
+        case "crest":
+          return !!card.challenge_crest;
         default:
           return false;
       }

@@ -176,8 +176,47 @@ const fieldDefinitions: FieldDefinition[] = [
   },
   {
     aliases: ["txt"],
-    lookup: backResolver((card) => card.text ?? null),
+    lookup: backResolver((card) => {
+      const parts = [
+        card.text,
+        card.challenge_sun,
+        card.challenge_mountain,
+        card.challenge_crest,
+      ].filter((value): value is string => !!value);
+      return parts.length ? parts : null;
+    }),
     name: "text",
+    type: "text",
+  },
+  {
+    aliases: ["ch"],
+    lookup: backResolver((card) => {
+      const parts = [
+        card.challenge_sun,
+        card.challenge_mountain,
+        card.challenge_crest,
+      ].filter((value): value is string => !!value);
+      return parts.length ? parts : null;
+    }),
+    name: "challenge",
+    type: "text",
+  },
+  {
+    aliases: ["sun"],
+    lookup: backResolver((card) => card.challenge_sun ?? null),
+    name: "challenge_sun",
+    type: "text",
+  },
+  {
+    aliases: ["mountain"],
+    lookup: backResolver((card) => card.challenge_mountain ?? null),
+    name: "challenge_mountain",
+    type: "text",
+  },
+  {
+    aliases: ["crest"],
+    lookup: backResolver((card) => card.challenge_crest ?? null),
+    name: "challenge_crest",
     type: "text",
   },
   {

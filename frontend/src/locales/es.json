@@ -474,6 +474,11 @@
         "reward": "Recompensa",
         "specialty": "Especialidad"
       },
+      "challenge": {
+        "crest": "Cresta",
+        "mountain": "Montaña",
+        "sun": "Sol"
+      },
       "clear": "Borrar",
       "cost": {
         "none": "Sin coste",
@@ -1334,6 +1339,9 @@
       },
       "card_access": {
         "title": "Acceso a cartas"
+      },
+      "challenge_icons": {
+        "title": "Efectos de desafío"
       },
       "cost": {
         "even": "Par",

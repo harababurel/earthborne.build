@@ -17,6 +17,7 @@ import type { Interpreter } from "../lib/buildql/interpreter";
 import {
   filterApproachIcons,
   filterAspectRequirement,
+  filterChallengeIcons,
   filterCost,
   filterDuplicatesFromContext,
   filterEncounterCode,
@@ -53,6 +54,7 @@ import type {
   AspectRequirementFilter,
   AssetFilter,
   CardTypeFilter,
+  ChallengeIconsFilter,
   CostFilter,
   EquipFilter,
   FanMadeContentFilter,
@@ -123,6 +125,15 @@ function makeUserFilter(
         const value = filterValue.value as ApproachIconsFilter;
         if (value.length) {
           const filter = filterApproachIcons(value);
+          if (filter) filters.push(filter);
+        }
+        break;
+      }
+
+      case "challenge_icons": {
+        const value = filterValue.value as ChallengeIconsFilter;
+        if (value.length) {
+          const filter = filterChallengeIcons(value);
           if (filter) filters.push(filter);
         }
         break;
@@ -624,6 +635,7 @@ export const selectListFilterProperties = createSelector(
     const approachIcons = new Set<string>();
     const aspectRequirements = new Set<string>();
     const cardTypes = new Set<string>();
+    const challengeIcons = new Set<string>();
     const encounterSets = new Set<string>();
     const factions = new Set<string>();
     const illustrators = new Set<string>();
@@ -691,6 +703,10 @@ export const selectListFilterProperties = createSelector(
         if (card.approach_exploration) approachIcons.add("exploration");
         if (card.approach_connection) approachIcons.add("connection");
 
+        if (card.challenge_sun) challengeIcons.add("sun");
+        if (card.challenge_mountain) challengeIcons.add("mountain");
+        if (card.challenge_crest) challengeIcons.add("crest");
+
         if (typeof card.harm_threshold === "number") {
           health.min = Math.min(health.min, Math.max(card.harm_threshold, 0));
           health.max = Math.max(health.max, card.harm_threshold);
@@ -725,6 +741,7 @@ export const selectListFilterProperties = createSelector(
           : aspectRequirement,
       aspectRequirements,
       cardTypes,
+      challengeIcons,
       cost: cost.min === Number.MAX_SAFE_INTEGER ? { min: 0, max: 0 } : cost,
       encounterSets,
       equip: equip.min === Number.MAX_SAFE_INTEGER ? { min: 0, max: 0 } : equip,
@@ -783,6 +800,32 @@ export const selectApproachIconOptions = createSelector(
   selectApproachIconMapper,
   ({ approachIcons }, mapper) => {
     return APPROACH_ORDER.filter((code) => approachIcons.has(code)).map(mapper);
+  },
+);
+
+/**
+ * Challenge Icons
+ */
+
+const CHALLENGE_ICON_ORDER = ["sun", "mountain", "crest"] as const;
+
+export const selectChallengeIconMapper = createSelector(
+  selectLocaleSortingCollator,
+  (_) => {
+    return (code: string) => ({
+      code,
+      name: i18n.t(`common.challenge.${code}`),
+    });
+  },
+);
+
+export const selectChallengeIconOptions = createSelector(
+  selectListFilterProperties,
+  selectChallengeIconMapper,
+  ({ challengeIcons }, mapper) => {
+    return CHALLENGE_ICON_ORDER.filter((code) => challengeIcons.has(code)).map(
+      mapper,
+    );
   },
 );
 
@@ -1422,6 +1465,13 @@ function selectApproachIconChanges(value: ApproachIconsFilter) {
     .join(` ${i18n.t("filters.or")} `);
 }
 
+function selectChallengeIconChanges(value: ChallengeIconsFilter) {
+  if (!value.length) return "";
+  return value
+    .map((code) => i18n.t(`common.challenge.${code}`))
+    .join(` ${i18n.t("filters.or")} `);
+}
+
 function selectAspectRequirementChanges(value: AspectRequirementFilter) {
   const changes: string[] = [];
 
@@ -1613,6 +1663,10 @@ export function selectFilterChanges<T extends keyof FilterMapping>(
 
     case "approach_icons": {
       return selectApproachIconChanges(value as ApproachIconsFilter);
+    }
+
+    case "challenge_icons": {
+      return selectChallengeIconChanges(value as ChallengeIconsFilter);
     }
 
     case "aspect_requirement": {

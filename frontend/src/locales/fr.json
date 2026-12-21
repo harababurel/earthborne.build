@@ -474,6 +474,11 @@
         "reward": "Récompenses",
         "specialty": "Spécialisation"
       },
+      "challenge": {
+        "crest": "Crête",
+        "mountain": "Montagne",
+        "sun": "Soleil"
+      },
       "clear": "Effacer",
       "cost": {
         "none": "Aucun coût",
@@ -1331,6 +1336,9 @@
       },
       "card_access": {
         "title": "Accès aux cartes"
+      },
+      "challenge_icons": {
+        "title": "Effets de défi"
       },
       "cost": {
         "even": "Pair",

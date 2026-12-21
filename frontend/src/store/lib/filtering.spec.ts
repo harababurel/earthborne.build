@@ -10,6 +10,7 @@ import {
 import type { StoreState } from "../slices";
 import type { InvestigatorAccessConfig } from "./filtering";
 import {
+  filterChallengeIcons,
   filterInvestigatorAccess,
   filterOwnership,
   filterProperties,
@@ -77,6 +78,30 @@ describe("filter: starting cards", () => {
     expect(filter?.({ category: "reward", type_code: "gear" } as any)).toBe(
       false,
     );
+  });
+});
+
+describe("filter: challenge icons", () => {
+  it("returns undefined when no icons are selected", () => {
+    expect(filterChallengeIcons([])).toBeUndefined();
+  });
+
+  it("matches cards with any selected challenge effect", () => {
+    const sunOnly = { challenge_sun: "Suffer 1 fatigue." } as any;
+    const mountainOnly = { challenge_mountain: "Exhaust this being." } as any;
+    const crestOnly = { challenge_crest: "Suffer 1 injury." } as any;
+    const none = { text: "No challenge effects." } as any;
+
+    const sunFilter = filterChallengeIcons(["sun"]);
+    expect(sunFilter?.(sunOnly)).toBe(true);
+    expect(sunFilter?.(mountainOnly)).toBe(false);
+    expect(sunFilter?.(none)).toBe(false);
+
+    const multiFilter = filterChallengeIcons(["mountain", "crest"]);
+    expect(multiFilter?.(sunOnly)).toBe(false);
+    expect(multiFilter?.(mountainOnly)).toBe(true);
+    expect(multiFilter?.(crestOnly)).toBe(true);
+    expect(multiFilter?.(none)).toBe(false);
   });
 });
 

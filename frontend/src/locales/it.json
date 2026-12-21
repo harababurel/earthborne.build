@@ -474,6 +474,11 @@
         "reward": "Ricompensa",
         "specialty": "Specialità"
       },
+      "challenge": {
+        "crest": "Cima",
+        "mountain": "Montagna",
+        "sun": "Sole"
+      },
       "clear": "Cancella",
       "cost": {
         "none": "Nessun costo",
@@ -1331,6 +1336,9 @@
       },
       "card_access": {
         "title": "Accesso alle carte"
+      },
+      "challenge_icons": {
+        "title": "Effetti sfida"
       },
       "cost": {
         "even": "Pari",

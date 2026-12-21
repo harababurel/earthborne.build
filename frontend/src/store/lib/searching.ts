@@ -15,6 +15,9 @@ function prepareCardFace(card: Card, search: Search) {
   if (search.includeGameText) {
     if (card.traits) needle.push(displayAttribute(card, "traits"));
     if (card.text) needle.push(displayAttribute(card, "text"));
+    if (card.challenge_sun) needle.push(card.challenge_sun);
+    if (card.challenge_mountain) needle.push(card.challenge_mountain);
+    if (card.challenge_crest) needle.push(card.challenge_crest);
     if (card.path_deck_assembly) needle.push(card.path_deck_assembly);
     if (card.arrival_setup) needle.push(card.arrival_setup);
   }

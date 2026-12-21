@@ -473,6 +473,11 @@
         "reward": "Belohnung",
         "specialty": "Expertise"
       },
+      "challenge": {
+        "crest": "Wappen",
+        "mountain": "Berg",
+        "sun": "Sonne"
+      },
       "clear": "Leeren",
       "cost": {
         "none": "Keine Kosten",
@@ -1321,6 +1326,9 @@
       },
       "card_access": {
         "title": "Kartenzugriff"
+      },
+      "challenge_icons": {
+        "title": "Welteffekte"
       },
       "cost": {
         "even": "Gerade",

@@ -44,6 +44,12 @@ export function isCardTypeFilterObject(
   return !!filter && filter.type === "card_type";
 }
 
+export function isChallengeIconsFilterObject(
+  filter?: FilterObject<FilterKey>,
+): filter is FilterObject<"challenge_icons"> {
+  return !!filter && filter.type === "challenge_icons";
+}
+
 export function isCostFilterObject(
   filter?: FilterObject<FilterKey>,
 ): filter is FilterObject<"cost"> {
