@@ -107,7 +107,8 @@
 
 .current .node {
   border-color: var(--nord-accent, var(--palette-6));
-  animation: here-pulse 2.6s ease-in-out infinite;
+  box-shadow: 0 0 0 0.1875rem
+    color-mix(in srgb, var(--nord-accent, var(--palette-6)) 25%, transparent);
 }
 
 .current .node::before {
@@ -116,26 +117,6 @@
 
 .current .stop-name {
   font-weight: 700;
-}
-
-@keyframes here-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0
-      color-mix(in srgb, var(--nord-accent, var(--palette-6)) 40%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 0.375rem
-      color-mix(in srgb, var(--nord-accent, var(--palette-6)) 10%, transparent);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .current .node {
-    animation: none;
-    box-shadow: 0 0 0 0.1875rem
-      color-mix(in srgb, var(--nord-accent, var(--palette-6)) 25%, transparent);
-  }
 }
 
 /* Camped overnight: moon badge on the day's terminal node. */
